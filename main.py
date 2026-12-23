@@ -3,6 +3,7 @@ import ctypes
 import numpy as np
 import glfw
 from OpenGL.GL import *
+import two_textures
 
 #Шейдеры
 vert_tetra = """
@@ -183,6 +184,8 @@ def on_key(win, key, scancode, action, mods):
         scene = 1
     elif key == glfw.KEY_2:
         scene = 2
+    elif key == glfw.KEY_3:
+        scene = 3
     elif scene == 1:
         if key == glfw.KEY_LEFT:  offset[0] -= 0.1
         if key == glfw.KEY_RIGHT: offset[0] += 0.1
@@ -194,6 +197,9 @@ def on_key(win, key, scancode, action, mods):
     elif scene == 2:
         if key == glfw.KEY_MINUS: mix_value = max(0.0, mix_value - 0.05)
         if key == glfw.KEY_EQUAL: mix_value = min(1.0, mix_value + 0.05)
+    elif scene == 3:
+        if key == glfw.KEY_MINUS: two_textures.change_mix(-0.05)
+        if key == glfw.KEY_EQUAL: two_textures.change_mix(0.05)
 
 def main():
     glfw.init()
@@ -208,10 +214,12 @@ def main():
 
     prog_t = make_program(vert_tetra, frag_tetra)
     prog_c = make_program(vert_cube, frag_cube)
+    prog_two = make_program(two_textures.vert_two, two_textures.frag_two)
 
     vao_t, count_t = make_buffer(make_tetra(), [(0,3,0),(1,3,3)])
     vao_c, count_c = make_buffer(make_cube(),  [(0,3,0),(1,3,3),(2,2,6)])
     tex = make_texture()
+    tex1, tex2 = two_textures.make_two_textures()
 
     view = move(0, 0, -3.2)
 
@@ -231,7 +239,7 @@ def main():
             glBindVertexArray(vao_t)
             glDrawArrays(GL_TRIANGLES, 0, count_t)
             glfw.set_window_title(win, f"Lab 12 [1] tetra offset={offset}")
-        else:
+        elif scene == 2:
             model = rot_x(math.radians(20)) @ rot_y(math.radians(-30))
             glUseProgram(prog_c)
             set_matrix(prog_c, "model", model)
@@ -243,6 +251,13 @@ def main():
             glBindVertexArray(vao_c)
             glDrawArrays(GL_TRIANGLES, 0, count_c)
             glfw.set_window_title(win, f"Lab 12 [2] cube mix={mix_value:.2f}")
+        elif scene == 3:
+            model = rot_x(math.radians(20)) @ rot_y(math.radians(-30))
+            glUseProgram(prog_two)
+            set_matrix(prog_two, "model", model)
+            set_matrix(prog_two, "vp", vp)
+            two_textures.draw_two_textures(prog_two, vao_c, count_c, tex1, tex2)
+            glfw.set_window_title(win, f"Lab 12 [3] two textures mix={two_textures.mix_value:.2f}")
 
         glfw.swap_buffers(win)
 
