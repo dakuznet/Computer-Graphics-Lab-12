@@ -4,6 +4,7 @@ import numpy as np
 import glfw
 from OpenGL.GL import *
 import two_textures
+import circle
 
 #Шейдеры
 vert_tetra = """
@@ -186,6 +187,8 @@ def on_key(win, key, scancode, action, mods):
         scene = 2
     elif key == glfw.KEY_3:
         scene = 3
+    elif key == glfw.KEY_4:
+        scene = 4
     elif scene == 1:
         if key == glfw.KEY_LEFT:  offset[0] -= 0.1
         if key == glfw.KEY_RIGHT: offset[0] += 0.1
@@ -200,6 +203,14 @@ def on_key(win, key, scancode, action, mods):
     elif scene == 3:
         if key == glfw.KEY_MINUS: two_textures.change_mix(-0.05)
         if key == glfw.KEY_EQUAL: two_textures.change_mix(0.05)
+    elif scene == 4:
+        if key == glfw.KEY_LEFT:  circle.change_scale(0, -0.1)
+        if key == glfw.KEY_RIGHT: circle.change_scale(0,  0.1)
+        if key == glfw.KEY_DOWN:  circle.change_scale(1, -0.1)
+        if key == glfw.KEY_UP:    circle.change_scale(1,  0.1)
+        if key == glfw.KEY_Q:     circle.change_scale(2, -0.1)
+        if key == glfw.KEY_E:     circle.change_scale(2,  0.1)
+        if key == glfw.KEY_R:     circle.reset_scale()
 
 def main():
     glfw.init()
@@ -215,9 +226,11 @@ def main():
     prog_t = make_program(vert_tetra, frag_tetra)
     prog_c = make_program(vert_cube, frag_cube)
     prog_two = make_program(two_textures.vert_two, two_textures.frag_two)
+    prog_circle = make_program(circle.vert_circle, circle.frag_circle)
 
     vao_t, count_t = make_buffer(make_tetra(), [(0,3,0),(1,3,3)])
     vao_c, count_c = make_buffer(make_cube(),  [(0,3,0),(1,3,3),(2,2,6)])
+    vao_circle, count_circle = make_buffer(circle.make_circle(), [(0,3,0),(1,3,3)])
     tex = make_texture()
     tex1, tex2 = two_textures.make_two_textures()
 
@@ -258,6 +271,13 @@ def main():
             set_matrix(prog_two, "vp", vp)
             two_textures.draw_two_textures(prog_two, vao_c, count_c, tex1, tex2)
             glfw.set_window_title(win, f"Lab 12 [3] two textures mix={two_textures.mix_value:.2f}")
+        elif scene == 4:
+            model = np.eye(4, dtype=np.float32)
+            glUseProgram(prog_circle)
+            set_matrix(prog_circle, "model", model)
+            set_matrix(prog_circle, "vp", vp)
+            circle.draw_circle(prog_circle, vao_circle, count_circle)
+            glfw.set_window_title(win, f"Lab 12 [4] circle scale={circle.scale}")
 
         glfw.swap_buffers(win)
 
