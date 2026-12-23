@@ -14,7 +14,9 @@ uniform vec3 scale;
 out vec3 vColor;
 void main() {
     vColor = color;
-    gl_Position = vp * model * vec4(pos * scale, 1.0);
+    vec4 world = model * vec4(pos, 1.0);
+    world.xyz *= scale;
+    gl_Position = vp * world;
 }
 """
 frag_circle = """

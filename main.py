@@ -272,7 +272,7 @@ def main():
             two_textures.draw_two_textures(prog_two, vao_c, count_c, tex1, tex2)
             glfw.set_window_title(win, f"Lab 12 [3] two textures mix={two_textures.mix_value:.2f}")
         elif scene == 4:
-            model = np.eye(4, dtype=np.float32)
+            model = rot_x(math.radians(55)) @ rot_y(math.radians(-35))
             glUseProgram(prog_circle)
             set_matrix(prog_circle, "model", model)
             set_matrix(prog_circle, "vp", vp)
